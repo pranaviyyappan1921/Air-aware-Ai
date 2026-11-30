@@ -1,13 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import {
-  MessageSquare,
-  Send,
-  Trash2,
-  Bot,
-  User,
-  Sparkles,
-  MapPin,
-} from 'lucide-react';
+import { MessageSquare, Send, Trash2, Bot, User, Sparkles, MapPin } from 'lucide-react';
 import { sendChatMessage } from '../services/aiService';
 import { getAQIInfo } from '../utils/airQualityUtils';
 import { formatLocationLabel } from '../services/geocodingService';
@@ -168,7 +160,7 @@ export function ChatAssistant({ airQuality, location, aqiScale, profile }) {
     if (!streamingMsgId) return undefined;
     const target = messages.find((m) => m.id === streamingMsgId);
     if (!target) return undefined;
-    const totalLen = target.content.length;
+    const totalLen = String(target.content || '').length;
     if (revealedChars >= totalLen) {
       setStreamingMsgId(null);
       return undefined;
@@ -224,10 +216,7 @@ export function ChatAssistant({ airQuality, location, aqiScale, profile }) {
 
     // Duplicate-submission safeguard within 1.2 seconds
     const now = Date.now();
-    if (
-      lastSendRef.current.text === text.toLowerCase() &&
-      now - lastSendRef.current.time < 1200
-    ) {
+    if (lastSendRef.current.text === text.toLowerCase() && now - lastSendRef.current.time < 1200) {
       return;
     }
     lastSendRef.current = { text: text.toLowerCase(), time: now };
@@ -364,15 +353,18 @@ export function ChatAssistant({ airQuality, location, aqiScale, profile }) {
       {/* Scrollable Conversation Area */}
       <div
         ref={scrollContainerRef}
-        className="h-96 sm:h-[26rem] overflow-y-auto p-5 space-y-5 bg-white custom-scrollbar"
+        role="log"
+        aria-label="Chat conversation history"
         aria-live="polite"
+        className="h-96 sm:h-[26rem] overflow-y-auto p-5 space-y-5 bg-white custom-scrollbar"
       >
         {messages.map((msg) => {
           const isUser = msg.role === 'user';
+          const safeContent = String(msg.content || '');
           const visibleContent =
             !isUser && msg.id === streamingMsgId
-              ? msg.content.slice(0, revealedChars)
-              : msg.content;
+              ? safeContent.slice(0, revealedChars)
+              : safeContent;
 
           return (
             <div

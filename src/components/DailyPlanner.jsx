@@ -10,9 +10,24 @@ import {
 } from 'lucide-react';
 
 const PERIODS = [
-  { key: 'morning', label: 'Morning', icon: Sunrise, accent: 'text-amber-600 bg-amber-50 border-amber-200' },
-  { key: 'afternoon', label: 'Afternoon', icon: Sun, accent: 'text-teal-700 bg-teal-50 border-teal-200' },
-  { key: 'evening', label: 'Evening', icon: Sunset, accent: 'text-indigo-700 bg-indigo-50 border-indigo-200' },
+  {
+    key: 'morning',
+    label: 'Morning',
+    icon: Sunrise,
+    accent: 'text-amber-600 bg-amber-50 border-amber-200',
+  },
+  {
+    key: 'afternoon',
+    label: 'Afternoon',
+    icon: Sun,
+    accent: 'text-teal-700 bg-teal-50 border-teal-200',
+  },
+  {
+    key: 'evening',
+    label: 'Evening',
+    icon: Sunset,
+    accent: 'text-indigo-700 bg-indigo-50 border-indigo-200',
+  },
 ];
 
 export function DailyPlanner({ routine, mode }) {
@@ -49,9 +64,7 @@ export function DailyPlanner({ routine, mode }) {
 
         <span
           className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-            mode === 'gemini'
-              ? 'bg-emerald-100 text-emerald-800'
-              : 'bg-amber-100 text-amber-900'
+            mode === 'gemini' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'
           }`}
         >
           {mode === 'gemini' ? 'AI-Tailored Plan' : 'Demo Mode Plan'}
@@ -69,14 +82,18 @@ export function DailyPlanner({ routine, mode }) {
               className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 flex flex-col gap-3"
             >
               <div className="flex items-center gap-2 border-b border-slate-200 pb-2.5">
-                <div className={`flex h-8 w-8 items-center justify-center rounded-lg border ${period.accent}`}>
+                <div
+                  className={`flex h-8 w-8 items-center justify-center rounded-lg border ${period.accent}`}
+                >
                   <Icon className="h-4 w-4" aria-hidden="true" />
                 </div>
                 <h3 className="text-sm font-bold text-slate-900">{period.label}</h3>
               </div>
 
               {items.length === 0 ? (
-                <p className="text-xs text-slate-500 py-4">No routine items available for this period.</p>
+                <p className="text-xs text-slate-500 py-4">
+                  No routine items available for this period.
+                </p>
               ) : (
                 <div className="space-y-3">
                   {items.map((item, idx) => {

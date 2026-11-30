@@ -1,9 +1,10 @@
 # Dependencies
 node_modules/
 
-# Build output
+# Build & test coverage output
 dist/
 dist-ssr/
+coverage/
 *.local
 
 # Environment variables & secrets

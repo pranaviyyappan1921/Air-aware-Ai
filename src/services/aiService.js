@@ -187,8 +187,7 @@ export async function sendChatMessage({ message, history, context }) {
 
       const targetLabel = formatLocationLabel(bestMatch);
       const scaleKey = effectiveContext.aqiScale === 'eu' ? 'eu' : 'us';
-      const rawAqi =
-        scaleKey === 'eu' ? aqData.current?.european_aqi : aqData.current?.us_aqi;
+      const rawAqi = scaleKey === 'eu' ? aqData.current?.european_aqi : aqData.current?.us_aqi;
       const info = getAQIInfo(rawAqi, scaleKey);
 
       effectiveContext = {
@@ -238,6 +237,9 @@ export async function sendChatMessage({ message, history, context }) {
     }
 
     const data = await response.json();
+    if (!data || typeof data.reply !== 'string' || !data.reply.trim()) {
+      throw new Error('Invalid chat payload');
+    }
     return {
       ...data,
       resolvedLocation: resolvedLocationLabel,

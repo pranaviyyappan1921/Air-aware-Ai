@@ -1,8 +1,17 @@
-import React from 'react';
-import { Clock, ShieldAlert, CheckCircle2, AlertTriangle, Info } from 'lucide-react';
+import React, { useState } from 'react';
+import {
+  Clock,
+  ShieldAlert,
+  CheckCircle2,
+  AlertTriangle,
+  Info,
+  Table2,
+  BarChart3,
+} from 'lucide-react';
 import { getAQIInfo, formatTimestamp } from '../utils/airQualityUtils';
 
 export function AQICard({ airQuality, aqiScale, locationName }) {
+  const [showTable, setShowTable] = useState(false);
   const current = airQuality?.current;
   const rawValue = aqiScale === 'eu' ? current?.european_aqi : current?.us_aqi;
   const info = getAQIInfo(rawValue, aqiScale);
@@ -24,11 +33,7 @@ export function AQICard({ airQuality, aqiScale, locationName }) {
   );
 
   const StatusIcon =
-    info.severityLevel <= 1
-      ? CheckCircle2
-      : info.severityLevel <= 3
-      ? AlertTriangle
-      : ShieldAlert;
+    info.severityLevel <= 1 ? CheckCircle2 : info.severityLevel <= 3 ? AlertTriangle : ShieldAlert;
 
   return (
     <section
@@ -58,7 +63,9 @@ export function AQICard({ airQuality, aqiScale, locationName }) {
 
         <div className="text-xs text-slate-500 flex items-center gap-1">
           <Info className="h-3.5 w-3.5 text-teal-600" aria-hidden="true" />
-          <span>Source: {airQuality?.isDemo ? 'Simulated Demo Snapshot' : 'Open-Meteo Air Quality'}</span>
+          <span>
+            Source: {airQuality?.isDemo ? 'Simulated Demo Snapshot' : 'Open-Meteo Air Quality'}
+          </span>
         </div>
       </div>
 
@@ -142,46 +149,103 @@ export function AQICard({ airQuality, aqiScale, locationName }) {
             </div>
           </div>
 
-          {/* Hourly Forecast Mini Bar Chart */}
+          {/* Hourly Forecast Mini Bar Chart + Accessible Table Toggle */}
           <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600">
                 Next 12-Hour {info.scaleLabel} Forecast
               </h3>
-              <span className="text-[11px] text-slate-500">Hourly projection</span>
+              {hourlyBars.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setShowTable((prev) => !prev)}
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 transition"
+                >
+                  {showTable ? (
+                    <>
+                      <BarChart3 className="h-3 w-3" aria-hidden="true" />
+                      <span>Chart View</span>
+                    </>
+                  ) : (
+                    <>
+                      <Table2 className="h-3 w-3" aria-hidden="true" />
+                      <span>Data Table</span>
+                    </>
+                  )}
+                </button>
+              )}
             </div>
 
             {hourlyBars.length > 0 ? (
-              <div className="grid grid-cols-12 gap-1.5 items-end h-24 pt-2">
-                {hourlyBars.map((bar, idx) => {
-                  const val = aqiScale === 'eu' ? bar.european_aqi : bar.us_aqi;
-                  const barInfo = getAQIInfo(val, aqiScale);
-                  const heightPct =
-                    val !== null && val !== undefined
-                      ? Math.max(12, Math.round((val / maxBarVal) * 100))
-                      : 8;
-                  const hourLabel = bar.time?.slice(11, 13) || `+${idx}h`;
-                  return (
-                    <div
-                      key={`${bar.time}-${idx}`}
-                      className="flex flex-col items-center justify-end h-full group"
-                      title={`${hourLabel}:00 — ${info.scaleLabel}: ${val ?? 'N/A'} (${barInfo.label})`}
-                    >
-                      <span className="text-[10px] font-semibold text-slate-600 mb-1 opacity-80 group-hover:opacity-100">
-                        {val !== null && val !== undefined ? Math.round(val) : '–'}
-                      </span>
+              showTable ? (
+                <div className="overflow-x-auto max-h-40 custom-scrollbar">
+                  <table className="w-full text-left text-xs border-collapse">
+                    <thead>
+                      <tr className="border-b border-slate-200 text-slate-500">
+                        <th className="py-1.5 pr-3 font-semibold">Hour</th>
+                        <th className="py-1.5 pr-3 font-semibold">{info.scaleLabel}</th>
+                        <th className="py-1.5 pr-3 font-semibold">PM2.5</th>
+                        <th className="py-1.5 font-semibold">Category</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {hourlyBars.map((bar, idx) => {
+                        const val = aqiScale === 'eu' ? bar.european_aqi : bar.us_aqi;
+                        const barInfo = getAQIInfo(val, aqiScale);
+                        const hourLabel = bar.time?.slice(11, 16) || `+${idx}h`;
+                        return (
+                          <tr
+                            key={`${bar.time}-${idx}`}
+                            className="border-b border-slate-100 last:border-b-0"
+                          >
+                            <td className="py-1 pr-3 font-mono text-slate-700">{hourLabel}</td>
+                            <td className="py-1 pr-3 font-bold text-slate-900">
+                              {val !== null && val !== undefined ? Math.round(val) : 'N/A'}
+                            </td>
+                            <td className="py-1 pr-3 text-slate-700">
+                              {bar.pm2_5 !== null && bar.pm2_5 !== undefined
+                                ? `${bar.pm2_5} µg/m³`
+                                : 'N/A'}
+                            </td>
+                            <td className="py-1 text-slate-700">{barInfo.shortLabel}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <div className="grid grid-cols-12 gap-1.5 items-end h-24 pt-2">
+                  {hourlyBars.map((bar, idx) => {
+                    const val = aqiScale === 'eu' ? bar.european_aqi : bar.us_aqi;
+                    const barInfo = getAQIInfo(val, aqiScale);
+                    const heightPct =
+                      val !== null && val !== undefined
+                        ? Math.max(12, Math.round((val / maxBarVal) * 100))
+                        : 8;
+                    const hourLabel = bar.time?.slice(11, 13) || `+${idx}h`;
+                    return (
                       <div
-                        className="w-full rounded-t-md transition-all duration-300"
-                        style={{
-                          height: `${heightPct}%`,
-                          backgroundColor: barInfo.ringColor,
-                        }}
-                      />
-                      <span className="text-[10px] text-slate-500 mt-1">{hourLabel}</span>
-                    </div>
-                  );
-                })}
-              </div>
+                        key={`${bar.time}-${idx}`}
+                        className="flex flex-col items-center justify-end h-full group"
+                        title={`${hourLabel}:00 — ${info.scaleLabel}: ${val ?? 'N/A'} (${barInfo.label})`}
+                      >
+                        <span className="text-[10px] font-semibold text-slate-600 mb-1 opacity-80 group-hover:opacity-100">
+                          {val !== null && val !== undefined ? Math.round(val) : '–'}
+                        </span>
+                        <div
+                          className="w-full rounded-t-md transition-all duration-300"
+                          style={{
+                            height: `${heightPct}%`,
+                            backgroundColor: barInfo.ringColor,
+                          }}
+                        />
+                        <span className="text-[10px] text-slate-500 mt-1">{hourLabel}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )
             ) : (
               <p className="text-xs text-slate-500 py-4 text-center">
                 Hourly forecast data is currently unavailable.

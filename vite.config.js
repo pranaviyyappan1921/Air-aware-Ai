@@ -20,7 +20,10 @@ function localApiPlugin() {
       server.middlewares.use(async (req, res, next) => {
         if (!req.url?.startsWith('/api/')) return next();
 
-        const routeName = req.url.split('?')[0].replace(/^\/api\//, '').replace(/[^a-zA-Z0-9_-]/g, '');
+        const routeName = req.url
+          .split('?')[0]
+          .replace(/^\/api\//, '')
+          .replace(/[^a-zA-Z0-9_-]/g, '');
         const handlerPath = path.resolve(process.cwd(), 'api', `${routeName}.js`);
         if (!fs.existsSync(handlerPath)) {
           res.statusCode = 404;

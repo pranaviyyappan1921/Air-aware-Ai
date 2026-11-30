@@ -1,0 +1,3 @@
+Contact: https://github.com/pranaviyyappan1921/Air-aware-Ai/security/advisories/new
+Preferred-Languages: en
+Canonical: https://github.com/pranaviyyappan1921/Air-aware-Ai/blob/main/SECURITY.md

@@ -9,14 +9,11 @@ import { IndoorAirPanel } from '../components/IndoorAirPanel';
 import { DailyPlanner } from '../components/DailyPlanner';
 import { ImpactPanel } from '../components/ImpactPanel';
 import { ChatAssistant } from '../components/ChatAssistant';
+import { DecisionPanel } from '../components/DecisionPanel';
 import { LoadingState } from '../components/LoadingState';
 import { ErrorState } from '../components/ErrorState';
 import { fetchAirQuality } from '../services/airQualityService';
-import {
-  PRESET_CITIES,
-  reverseGeocode,
-  formatLocationLabel,
-} from '../services/geocodingService';
+import { PRESET_CITIES, reverseGeocode, formatLocationLabel } from '../services/geocodingService';
 import { generateRecommendations } from '../services/aiService';
 import { getAQIInfo, createDemoAirQualityData } from '../utils/airQualityUtils';
 
@@ -78,32 +75,27 @@ export function Dashboard() {
     };
   }, [location, loadAirQuality]);
 
-  const runAdvisor = useCallback(
-    async (currentAq, currentLoc, currentProfile, currentScale) => {
-      if (!currentAq) return;
-      setAdviceLoading(true);
-      setAdviceError('');
-      try {
-        const rawVal =
-          currentScale === 'eu'
-            ? currentAq.current?.european_aqi
-            : currentAq.current?.us_aqi;
-        const info = getAQIInfo(rawVal, currentScale);
-        const result = await generateRecommendations({
-          airQuality: currentAq,
-          locationLabel: formatLocationLabel(currentLoc),
-          profile: { ...currentProfile, aqiScale: currentScale },
-          category: info.label,
-        });
-        setAdvice(result);
-      } catch (err) {
-        setAdviceError(err.message || 'Failed to generate AI recommendations.');
-      } finally {
-        setAdviceLoading(false);
-      }
-    },
-    []
-  );
+  const runAdvisor = useCallback(async (currentAq, currentLoc, currentProfile, currentScale) => {
+    if (!currentAq) return;
+    setAdviceLoading(true);
+    setAdviceError('');
+    try {
+      const rawVal =
+        currentScale === 'eu' ? currentAq.current?.european_aqi : currentAq.current?.us_aqi;
+      const info = getAQIInfo(rawVal, currentScale);
+      const result = await generateRecommendations({
+        airQuality: currentAq,
+        locationLabel: formatLocationLabel(currentLoc),
+        profile: { ...currentProfile, aqiScale: currentScale },
+        category: info.label,
+      });
+      setAdvice(result);
+    } catch (err) {
+      setAdviceError(err.message || 'Failed to generate AI recommendations.');
+    } finally {
+      setAdviceLoading(false);
+    }
+  }, []);
 
   // Automatically refresh recommendations when airQuality or scale changes
   useEffect(() => {
@@ -171,9 +163,7 @@ export function Dashboard() {
           'Location permission denied. Enable access in browser settings or search any city manually.'
         );
       } else if (err?.code === 2) {
-        setGpsError(
-          'Location unavailable on this device. Retry or search for your city manually.'
-        );
+        setGpsError('Location unavailable on this device. Retry or search for your city manually.');
       } else if (err?.code === 3) {
         setGpsError(
           'Location request timed out after retrying. Check device location services, retry, or search manually.'
@@ -203,6 +193,13 @@ export function Dashboard() {
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col lg:flex-row">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-emerald-800 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
+
       <Sidebar
         activeSection={activeSection}
         onNavigate={handleNavigate}
@@ -230,7 +227,14 @@ export function Dashboard() {
           }}
         />
 
-        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main id="main-content" className="flex-1 px-4 py-6 sm:px-6 lg:px-8" tabIndex={-1}>
+          <div className="sr-only" role="status" aria-live="polite">
+            {airQuality
+              ? `Loaded air quality for ${locationLabel}.`
+              : aqLoading
+                ? `Loading air quality for ${location.name}.`
+                : ''}
+          </div>
           <div className="max-w-7xl mx-auto space-y-6">
             {/* Overview & AQI Hero */}
             <div id="overview" className="scroll-mt-20 space-y-6">
@@ -259,6 +263,7 @@ export function Dashboard() {
                     aqiScale={aqiScale}
                     locationName={location.name}
                   />
+                  <DecisionPanel airQuality={airQuality} profile={profile} aqiScale={aqiScale} />
                   <HealthAdvisory airQuality={airQuality} aqiScale={aqiScale} />
                 </>
               ) : null}
@@ -303,9 +308,7 @@ export function Dashboard() {
                 Live air quality &amp; geocoding powered by Open-Meteo • AI guidance powered by
                 Google Gemini with transparent Demo Mode fallback • Informational guidance only.
               </p>
-              <p className="mt-1 text-slate-400">
-                Selected location: {locationLabel}
-              </p>
+              <p className="mt-1 text-slate-400">Selected location: {locationLabel}</p>
             </footer>
           </div>
         </main>

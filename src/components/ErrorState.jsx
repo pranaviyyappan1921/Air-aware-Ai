@@ -8,10 +8,7 @@ export function ErrorState({
   onUseDemo,
 }) {
   return (
-    <div
-      className="rounded-2xl border border-red-200 bg-red-50/70 p-6 shadow-sm"
-      role="alert"
-    >
+    <div className="rounded-2xl border border-red-200 bg-red-50/70 p-6 shadow-sm" role="alert">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-100 text-red-700">

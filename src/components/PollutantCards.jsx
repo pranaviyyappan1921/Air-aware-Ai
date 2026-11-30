@@ -1,10 +1,6 @@
 import React from 'react';
 import { Gauge } from 'lucide-react';
-import {
-  POLLUTANT_META,
-  getPollutantStatus,
-  formatMeasurement,
-} from '../utils/airQualityUtils';
+import { POLLUTANT_META, getPollutantStatus, formatMeasurement } from '../utils/airQualityUtils';
 
 export function PollutantCards({ airQuality }) {
   const current = airQuality?.current || {};

@@ -91,6 +91,8 @@ const NON_CITY_PHRASES = new Set([
   'episode',
   'that',
   'this',
+  'the',
+  'an',
   'it',
   'you',
   'me',
@@ -132,7 +134,11 @@ function isValidCityCandidate(candidate) {
   if (/^(what|how|why|when|where|which|who|is|are|can|should|could|would|do|does)\b/i.test(lower)) {
     return false;
   }
-  if (/^(my|our|your|this|that|these|those|some|any|severe|high|low|good|bad|poor|outdoor|indoor)\b/i.test(lower)) {
+  if (
+    /^(my|our|your|this|that|these|those|some|any|severe|high|low|good|bad|poor|outdoor|indoor)\b/i.test(
+      lower
+    )
+  ) {
     return false;
   }
   if (!/[a-zA-Z]{2,}/.test(candidate)) return false;
@@ -191,7 +197,9 @@ export function classifyCasualMessage(message) {
   if (/^(how are you|how are u|hows it going|how r u|whats up)$/.test(cleaned)) {
     return 'smalltalk';
   }
-  if (/^(thanks|thank you|thank u|thx|ty|appreciate it|thanks a lot|thank you so much)$/.test(cleaned)) {
+  if (
+    /^(thanks|thank you|thank u|thx|ty|appreciate it|thanks a lot|thank you so much)$/.test(cleaned)
+  ) {
     return 'thanks';
   }
   if (/^(ok|okay|k|kk|got it|understood|sounds good|alright|cool|great|nice|fine)$/.test(cleaned)) {

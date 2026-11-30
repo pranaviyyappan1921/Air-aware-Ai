@@ -55,8 +55,8 @@ export function HealthAdvisory({ airQuality, aqiScale }) {
             {info.severityLevel >= 4
               ? 'Avoid vigorous outdoor running or sports. Move workouts indoors and prefer enclosed public transit over walking along congested roads.'
               : info.severityLevel === 3
-              ? 'Reduce intensity and duration of outdoor workouts. Choose park paths or quiet side streets away from vehicle exhaust.'
-              : 'Normal outdoor walks, jogging, and cycling are appropriate. Prefer green corridors away from heavy traffic.'}
+                ? 'Reduce intensity and duration of outdoor workouts. Choose park paths or quiet side streets away from vehicle exhaust.'
+                : 'Normal outdoor walks, jogging, and cycling are appropriate. Prefer green corridors away from heavy traffic.'}
           </p>
         </div>
 

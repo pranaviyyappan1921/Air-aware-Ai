@@ -1,18 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
-import {
-  Search,
-  MapPin,
-  Navigation,
-  RefreshCw,
-  Loader2,
-  X,
-  AlertCircle,
-} from 'lucide-react';
-import {
-  searchLocations,
-  PRESET_CITIES,
-  formatLocationLabel,
-} from '../services/geocodingService';
+import { Search, MapPin, Navigation, RefreshCw, Loader2, X, AlertCircle } from 'lucide-react';
+import { searchLocations, PRESET_CITIES, formatLocationLabel } from '../services/geocodingService';
 
 export function Header({
   location,
@@ -34,6 +22,7 @@ export function Header({
   const [hasSearched, setHasSearched] = useState(false);
 
   const containerRef = useRef(null);
+  const searchInputRef = useRef(null);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -75,12 +64,15 @@ export function Header({
     executeSearch(query);
   };
 
-  const handleSelect = (item) => {
+  const handleSelect = (item, restoreFocus = false) => {
     onSelectLocation(item);
     setDropdownOpen(false);
     setQuery('');
     setResults([]);
     setHasSearched(false);
+    if (restoreFocus) {
+      searchInputRef.current?.focus();
+    }
   };
 
   return (
@@ -120,7 +112,12 @@ export function Header({
                   aria-hidden="true"
                 />
                 <input
+                  ref={searchInputRef}
                   type="text"
+                  role="combobox"
+                  aria-expanded={dropdownOpen}
+                  aria-controls="city-search-listbox"
+                  aria-autocomplete="list"
                   value={query}
                   onChange={(e) => {
                     setQuery(e.target.value);
@@ -128,6 +125,11 @@ export function Header({
                       setResults([]);
                       setHasSearched(false);
                       setSearchError('');
+                    }
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape') {
+                      setDropdownOpen(false);
                     }
                   }}
                   onFocus={() => {
@@ -163,6 +165,7 @@ export function Header({
 
               {dropdownOpen && (
                 <div
+                  id="city-search-listbox"
                   className="absolute left-0 right-0 mt-1.5 rounded-xl border border-slate-200 bg-white shadow-lg z-50 max-h-72 overflow-y-auto custom-scrollbar"
                   role="listbox"
                   aria-label="City search results"
@@ -193,7 +196,8 @@ export function Header({
                         key={item.id}
                         type="button"
                         role="option"
-                        onClick={() => handleSelect(item)}
+                        aria-selected={false}
+                        onClick={() => handleSelect(item, true)}
                         className="w-full text-left px-4 py-2.5 hover:bg-emerald-50 focus:bg-emerald-50 focus:outline-none border-b border-slate-100 last:border-b-0 transition"
                       >
                         <div className="text-sm font-semibold text-slate-900">{item.name}</div>

@@ -87,8 +87,7 @@ export const EU_AQI_BANDS = [
     bgClass: 'bg-emerald-50 border-emerald-200 text-emerald-800',
     badgeClass: 'bg-emerald-600 text-white',
     ringColor: '#10b981',
-    advisory:
-      'European AQI is Good (0–20). Conditions are favorable for usual outdoor activities.',
+    advisory: 'European AQI is Good (0–20). Conditions are favorable for usual outdoor activities.',
     severityLevel: 1,
   },
   {
@@ -99,8 +98,7 @@ export const EU_AQI_BANDS = [
     bgClass: 'bg-teal-50 border-teal-200 text-teal-800',
     badgeClass: 'bg-teal-600 text-white',
     ringColor: '#14b8a6',
-    advisory:
-      'European AQI is Fair (21–40). Air quality is generally acceptable for most people.',
+    advisory: 'European AQI is Fair (21–40). Air quality is generally acceptable for most people.',
     severityLevel: 2,
   },
   {
@@ -187,7 +185,8 @@ export const POLLUTANT_META = [
     key: 'pm2_5',
     name: 'PM2.5',
     fullName: 'Fine Particulate Matter',
-    description: 'Microscopic particles (≤2.5 µm) from winter smog, vehicle exhaust, and combustion.',
+    description:
+      'Microscopic particles (≤2.5 µm) from winter smog, vehicle exhaust, and combustion.',
     highThreshold: 75,
     moderateThreshold: 25,
     maxScale: 250,
@@ -205,7 +204,8 @@ export const POLLUTANT_META = [
     key: 'nitrogen_dioxide',
     name: 'NO₂',
     fullName: 'Nitrogen Dioxide',
-    description: 'Traffic and fuel-burning gas that irritates airways and contributes to urban smog.',
+    description:
+      'Traffic and fuel-burning gas that irritates airways and contributes to urban smog.',
     highThreshold: 100,
     moderateThreshold: 40,
     maxScale: 200,
@@ -214,7 +214,8 @@ export const POLLUTANT_META = [
     key: 'ozone',
     name: 'O₃',
     fullName: 'Ground-Level Ozone',
-    description: 'Photochemical pollutant formed in sunlight from vehicle and industrial emissions.',
+    description:
+      'Photochemical pollutant formed in sunlight from vehicle and industrial emissions.',
     highThreshold: 140,
     moderateThreshold: 80,
     maxScale: 240,
@@ -250,7 +251,12 @@ export const POLLUTANT_META = [
 
 export function getPollutantStatus(meta, value) {
   if (value === null || value === undefined || Number.isNaN(Number(value))) {
-    return { label: 'Unavailable', barColor: 'bg-slate-300', badgeClass: 'bg-slate-100 text-slate-600', pct: 0 };
+    return {
+      label: 'Unavailable',
+      barColor: 'bg-slate-300',
+      badgeClass: 'bg-slate-100 text-slate-600',
+      pct: 0,
+    };
   }
   const num = Number(value);
   const pct = Math.min(100, Math.max(4, Math.round((num / meta.maxScale) * 100)));

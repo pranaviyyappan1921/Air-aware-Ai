@@ -98,7 +98,10 @@ export function AIRecommendations({
       {/* Personalization Controls */}
       <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 rounded-xl p-4 border border-slate-200/80">
         <div>
-          <label htmlFor="lifestyle-select" className="block text-xs font-semibold text-slate-700 mb-1">
+          <label
+            htmlFor="lifestyle-select"
+            className="block text-xs font-semibold text-slate-700 mb-1"
+          >
             Lifestyle Category
           </label>
           <select
@@ -116,7 +119,10 @@ export function AIRecommendations({
         </div>
 
         <div>
-          <label htmlFor="activity-select" className="block text-xs font-semibold text-slate-700 mb-1">
+          <label
+            htmlFor="activity-select"
+            className="block text-xs font-semibold text-slate-700 mb-1"
+          >
             Outdoor Activity Habit
           </label>
           <select
@@ -134,7 +140,10 @@ export function AIRecommendations({
         </div>
 
         <div>
-          <label htmlFor="transport-select" className="block text-xs font-semibold text-slate-700 mb-1">
+          <label
+            htmlFor="transport-select"
+            className="block text-xs font-semibold text-slate-700 mb-1"
+          >
             Primary Transportation
           </label>
           <select
@@ -239,7 +248,9 @@ function AdviceListCard({ title, icon: Icon, accentClass, items = [] }) {
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-4">
       <div className="flex items-center gap-2 mb-3">
-        <div className={`flex h-7 w-7 items-center justify-center rounded-lg border ${accentClass}`}>
+        <div
+          className={`flex h-7 w-7 items-center justify-center rounded-lg border ${accentClass}`}
+        >
           <Icon className="h-4 w-4" aria-hidden="true" />
         </div>
         <h3 className="text-sm font-bold text-slate-900">{title}</h3>

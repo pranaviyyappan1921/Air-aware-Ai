@@ -148,13 +148,18 @@ export function IndoorAirPanel({ airQuality, aqiScale }) {
                     <Icon className="h-4 w-4 text-emerald-700" aria-hidden="true" />
                     <h3 className="text-sm font-bold text-slate-900">{card.title}</h3>
                   </div>
-                  <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${card.badgeClass}`}>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${card.badgeClass}`}
+                  >
                     {card.badge}
                   </span>
                 </div>
                 <ul className="space-y-2">
                   {card.points.map((pt, i) => (
-                    <li key={i} className="flex items-start gap-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    <li
+                      key={i}
+                      className="flex items-start gap-2 text-xs sm:text-sm text-slate-700 leading-relaxed"
+                    >
                       <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-600" />
                       <span>{pt}</span>
                     </li>
@@ -183,7 +188,10 @@ export function IndoorAirPanel({ airQuality, aqiScale }) {
                   className="w-full flex items-start gap-2.5 rounded-lg bg-white/90 px-3 py-2 text-left text-xs sm:text-sm border border-emerald-100 hover:border-emerald-300 transition"
                 >
                   {item.done ? (
-                    <CheckSquare className="h-4 w-4 shrink-0 mt-0.5 text-emerald-700" aria-hidden="true" />
+                    <CheckSquare
+                      className="h-4 w-4 shrink-0 mt-0.5 text-emerald-700"
+                      aria-hidden="true"
+                    />
                   ) : (
                     <Square className="h-4 w-4 shrink-0 mt-0.5 text-slate-400" aria-hidden="true" />
                   )}

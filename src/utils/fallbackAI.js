@@ -31,8 +31,7 @@ function getLifestyleLabel(lifestyle) {
 
 export function buildFallbackAdvisor({ airQuality, locationLabel, profile }) {
   const scale = profile?.aqiScale || 'us';
-  const aqiVal =
-    scale === 'eu' ? airQuality?.current?.european_aqi : airQuality?.current?.us_aqi;
+  const aqiVal = scale === 'eu' ? airQuality?.current?.european_aqi : airQuality?.current?.us_aqi;
   const scaleName = scale === 'eu' ? 'European AQI' : 'US AQI';
   const tier = getSeverityTier(aqiVal, scale);
   const pm25 = airQuality?.current?.pm2_5;
@@ -42,7 +41,9 @@ export function buildFallbackAdvisor({ airQuality, locationLabel, profile }) {
   const activity = profile?.activityHabit || 'moderate';
 
   const aqiText =
-    aqiVal !== null && aqiVal !== undefined ? `${Math.round(aqiVal)} (${scaleName})` : 'unavailable';
+    aqiVal !== null && aqiVal !== undefined
+      ? `${Math.round(aqiVal)} (${scaleName})`
+      : 'unavailable';
 
   const isSevere = tier === 'severe';
   const isElevated = tier === 'elevated';
@@ -57,18 +58,18 @@ export function buildFallbackAdvisor({ airQuality, locationLabel, profile }) {
         'Check local official public health advisories before planning outdoor group activities, especially for children or older adults.',
       ]
     : isElevated
-    ? [
-        'Keep outdoor walks or commutes brief and choose tree-lined or low-traffic side streets away from idling traffic.',
-        'Schedule any outdoor movement for midday if morning/evening winter inversions trap smog near ground level.',
-        'Turn on kitchen exhaust ventilation while cooking and avoid incense, candles, or indoor smoke.',
-        'Prefer metro, bus, or carpooling over solo driving to reduce local nitrogen dioxide and fine particle emissions.',
-      ]
-    : [
-        `Current conditions (${aqiText}) are generally suitable for normal outdoor routines for a ${lifestyleLabel.toLowerCase()}.`,
-        'Choose walking, cycling, or public transit for short trips to help keep local urban air cleaner.',
-        'Open windows briefly during cleaner midday hours to refresh indoor air, while using exhaust fans during cooking.',
-        'Check hourly AQI trends before evening outdoor plans, as winter evenings can trap emissions quickly.',
-      ];
+      ? [
+          'Keep outdoor walks or commutes brief and choose tree-lined or low-traffic side streets away from idling traffic.',
+          'Schedule any outdoor movement for midday if morning/evening winter inversions trap smog near ground level.',
+          'Turn on kitchen exhaust ventilation while cooking and avoid incense, candles, or indoor smoke.',
+          'Prefer metro, bus, or carpooling over solo driving to reduce local nitrogen dioxide and fine particle emissions.',
+        ]
+      : [
+          `Current conditions (${aqiText}) are generally suitable for normal outdoor routines for a ${lifestyleLabel.toLowerCase()}.`,
+          'Choose walking, cycling, or public transit for short trips to help keep local urban air cleaner.',
+          'Open windows briefly during cleaner midday hours to refresh indoor air, while using exhaust fans during cooking.',
+          'Check hourly AQI trends before evening outdoor plans, as winter evenings can trap emissions quickly.',
+        ];
 
   const outdoorPrecautions = isSevere
     ? [
@@ -78,19 +79,19 @@ export function buildFallbackAdvisor({ airQuality, locationLabel, profile }) {
         'For outdoor workers, rotate heavy tasks into less polluted periods when possible and monitor local safety advisories.',
       ]
     : isElevated
-    ? [
-        activity === 'vigorous'
-          ? 'Scale back intense outdoor running to moderate indoor workouts or shorter, lower-intensity walks.'
-          : 'Keep outdoor walks moderate and pause if you notice throat or eye irritation.',
-        'Commute outside peak traffic windows if your schedule permits, and stay back from curb lanes with idling buses or trucks.',
-        'Check hourly forecasts to pick the cleanest 1–2 hour window for essential outdoor errands.',
-      ]
-    : [
-        'Outdoor walking, jogging, and cycling are generally appropriate today; still avoid busy highway corridors when greener routes exist.',
-        isModerate
-          ? 'Sensitive individuals should keep an eye on comfort levels during prolonged strenuous exertion.'
-          : 'Take advantage of cleaner conditions for outdoor activity before evening cooling traps pollutants.',
-      ];
+      ? [
+          activity === 'vigorous'
+            ? 'Scale back intense outdoor running to moderate indoor workouts or shorter, lower-intensity walks.'
+            : 'Keep outdoor walks moderate and pause if you notice throat or eye irritation.',
+          'Commute outside peak traffic windows if your schedule permits, and stay back from curb lanes with idling buses or trucks.',
+          'Check hourly forecasts to pick the cleanest 1–2 hour window for essential outdoor errands.',
+        ]
+      : [
+          'Outdoor walking, jogging, and cycling are generally appropriate today; still avoid busy highway corridors when greener routes exist.',
+          isModerate
+            ? 'Sensitive individuals should keep an eye on comfort levels during prolonged strenuous exertion.'
+            : 'Take advantage of cleaner conditions for outdoor activity before evening cooling traps pollutants.',
+        ];
 
   const indoorPrecautions = [
     isSevere || isElevated
@@ -137,8 +138,8 @@ export function buildFallbackAdvisor({ airQuality, locationLabel, profile }) {
     isSevere
       ? 'At elevated pollution levels, breathing harder outdoors increases the volume of fine particles inhaled, so shifting exertion indoors, sealing peak smog out, and cutting unnecessary vehicle emissions helps protect comfort while reducing local emission load.'
       : isElevated
-      ? 'Moderately elevated particulate or traffic pollutants warrant pacing outdoor exertion, avoiding roadside exhaust hotspots, and maintaining clean indoor air.'
-      : 'Current readings indicate relatively favorable conditions, making it a good window for low-emission walking or cycling while maintaining smoke-free indoor habits.'
+        ? 'Moderately elevated particulate or traffic pollutants warrant pacing outdoor exertion, avoiding roadside exhaust hotspots, and maintaining clean indoor air.'
+        : 'Current readings indicate relatively favorable conditions, making it a good window for low-emission walking or cycling while maintaining smoke-free indoor habits.'
   } Always follow official local health advisories for personal health decisions.`;
 
   const dailyRoutine = buildFallbackRoutine({ tier, lifestyleLabel, transport, locationLabel });
@@ -146,7 +147,8 @@ export function buildFallbackAdvisor({ airQuality, locationLabel, profile }) {
   return {
     mode: 'demo',
     provider: 'rule-based-fallback',
-    notice: 'Demo Mode: Generated using AirAware rule-based environmental guidance (Gemini API key not configured or unavailable).',
+    notice:
+      'Demo Mode: Generated using AirAware rule-based environmental guidance (Gemini API key not configured or unavailable).',
     todaysRecommendations,
     outdoorPrecautions,
     indoorPrecautions,
@@ -167,7 +169,9 @@ export function buildFallbackRoutine({ tier, lifestyleLabel, transport, location
   return {
     morning: [
       {
-        activity: isSevere ? 'Indoor mobility & stretching session' : 'Brisk morning walk on green route',
+        activity: isSevere
+          ? 'Indoor mobility & stretching session'
+          : 'Brisk morning walk on green route',
         period: '07:00 – 08:30',
         reason: isSevere
           ? 'Cool morning air often traps winter smog close to street level.'
@@ -186,15 +190,18 @@ export function buildFallbackRoutine({ tier, lifestyleLabel, transport, location
           locationLabel || 'the city'
         }.`,
         benefit: 'Replaces solo tailpipe emissions and lowers roadside congestion.',
-        alternative: 'Combine errands with a colleague or family carpool if transit is unavailable.',
+        alternative:
+          'Combine errands with a colleague or family carpool if transit is unavailable.',
       },
     ],
     afternoon: [
       {
         activity: 'Midday indoor air refresh check',
         period: '12:30 – 14:00',
-        reason: 'Daytime warming can temporarily disperse surface-level smog compared to early morning.',
-        benefit: 'Clears indoor buildup when outdoor AQI dips, or keeps polluted air out if AQI stays high.',
+        reason:
+          'Daytime warming can temporarily disperse surface-level smog compared to early morning.',
+        benefit:
+          'Clears indoor buildup when outdoor AQI dips, or keeps polluted air out if AQI stays high.',
         alternative: isSevere
           ? 'Keep windows closed and run a HEPA purifier or recirculate mode instead.'
           : 'Open opposite windows for 15 minutes if outdoor AQI is moderate or better.',
@@ -213,10 +220,13 @@ export function buildFallbackRoutine({ tier, lifestyleLabel, transport, location
         period: '18:00 – 20:00',
         reason: 'Evening cooking and dry dusting are major controllable sources of indoor PM2.5.',
         benefit: 'Keeps indoor living spaces noticeably fresher during evening inversion hours.',
-        alternative: 'Use lids on pans, run the range hood, and wipe surfaces with a damp microfiber cloth.',
+        alternative:
+          'Use lids on pans, run the range hood, and wipe surfaces with a damp microfiber cloth.',
       },
       {
-        activity: isSevere ? 'Indoor family reading / home workout' : 'Light evening stroll & next-day AQI check',
+        activity: isSevere
+          ? 'Indoor family reading / home workout'
+          : 'Light evening stroll & next-day AQI check',
         period: '20:00 – 21:30',
         reason: isSevere
           ? 'Evening traffic and cooling air frequently push winter smog higher.'
@@ -246,9 +256,7 @@ export function buildCasualChatReply(casualType, context = {}) {
     );
   }
   if (casualType === 'smalltalk') {
-    return (
-      "I'm doing well, thanks for asking! Ready whenever you are—feel free to ask about the air quality in any city, safe outdoor workout timing, or ways to keep your home air fresh."
-    );
+    return "I'm doing well, thanks for asking! Ready whenever you are—feel free to ask about the air quality in any city, safe outdoor workout timing, or ways to keep your home air fresh.";
   }
   if (casualType === 'thanks') {
     return "You're very welcome! Feel free to reach out anytime if you want to check another city or plan around today's air quality.";
@@ -281,9 +289,7 @@ function getNaturalCityGuidance(tier, scale, aqi, category, location) {
       'Light-to-moderate outdoor activity is reasonable, though anyone unusually sensitive to pollution may want to avoid heavy exertion right next to busy roads.'
     );
   }
-  return (
-    `At **${Math.round(aqi)} (${category})**, air quality looks quite favorable right now—a great window for normal outdoor walks, cycling, or airing out your home briefly.`
-  );
+  return `At **${Math.round(aqi)} (${category})**, air quality looks quite favorable right now—a great window for normal outdoor walks, cycling, or airing out your home briefly.`;
 }
 
 export function buildFallbackChatReply(userMessage, context = {}) {
@@ -362,9 +368,7 @@ export function buildFallbackChatReply(userMessage, context = {}) {
   // 3. Concept question: What is PM2.5?
   if (msg.includes('pm2.5') || msg.includes('pm 2.5')) {
     const currentNote =
-      hasLiveData && pm25
-        ? ` In **${location}**, PM2.5 is currently **${pm25}**.`
-        : '';
+      hasLiveData && pm25 ? ` In **${location}**, PM2.5 is currently **${pm25}**.` : '';
     return {
       mode: 'demo',
       provider: 'rule-based-fallback',
@@ -408,7 +412,7 @@ export function buildFallbackChatReply(userMessage, context = {}) {
 
   // 6. Outdoor activities / cycling / jogging follow-ups
   if (
-    /\b(jog|jogging|run|running|cycl|bike|biking|exercise|workout|outdoor|outside|walk|sport)\b/.test(
+    /\b(jog|jogging|run|running|cycle|cycling|bike|biking|exercise|workout|outdoor|outside|walk|walking|sport|sports)\b/.test(
       msg
     )
   ) {
@@ -421,11 +425,12 @@ export function buildFallbackChatReply(userMessage, context = {}) {
       };
     }
 
-    const activityWord = msg.includes('cycl') || msg.includes('bike')
-      ? 'cycling'
-      : msg.includes('jog') || msg.includes('run')
-      ? 'jogging'
-      : 'outdoor activity';
+    const activityWord =
+      msg.includes('cycl') || msg.includes('bike')
+        ? 'cycling'
+        : msg.includes('jog') || msg.includes('run')
+          ? 'jogging'
+          : 'outdoor activity';
 
     if (tier === 'severe') {
       return {

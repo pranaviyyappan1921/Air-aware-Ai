@@ -23,6 +23,7 @@ AirAware AI pairs **live Open-Meteo air quality & geocoding data** with **Google
 - **Live Air Quality Dashboard**: Visual semi-circular AQI gauge, 12-hour forecast chart, updated timestamps, and clear **US AQI** / **European AQI** scale switching (never mixing scales).
 - **Pollutant Breakdown**: Live cards for PM2.5, PM10, NO₂, O₃, SO₂, CO, and Mineral Dust with clear severity indicators and `N/A` handling for missing sensors.
 - **Global Location Search & GPS**: Search any city via Open-Meteo Geocoding API, switch between quick-select cities, or use optional Browser Geolocation.
+- **Explainable Decision Engine ("Why This Recommendation")**: Combines live AQI, profile sensitivity (`parent_caregiver`, `outdoor_worker`, `student`, etc.), exertion level, winter smog peak hours, and 6-hour forecast trend into a clear verdict (`Go`, `Caution`, `Limit`, `Avoid`), mask guidance, ventilation check, and fired rules with live evidence.
 - **Personalized AI Pollution Advisor**: Tailors Today's Recommendations, Outdoor Precautions, Indoor Precautions, Sustainable Choices, What to Avoid, and Condition Explanations to user lifestyle, activity habit, and transport preference.
 - **Indoor Air Protection Module**: Actionable guidance for cooking smoke, dust control, outdoor-aware ventilation timing, filtration, household pollution, plus an interactive clean-air checklist.
 - **Sustainable Daily Routine Planner**: Morning, Afternoon, and Evening routine cards with practical alternatives and completion toggles.
@@ -66,27 +67,41 @@ src/
 ## Local Setup & Installation
 
 1. **Install dependencies**:
+
    ```bash
    npm install
    ```
 
 2. **Configure environment variables** (optional for Demo Mode, required for live Gemini AI):
+
    ```bash
    cp .env.example .env
    ```
+
    Edit `.env` and add your server-side key:
+
    ```env
    GEMINI_API_KEY=your_google_gemini_api_key
    GEMINI_MODEL=gemini-2.5-flash
    ```
 
 3. **Run locally**:
+
    ```bash
    npm run dev
    ```
+
    Open the local URL printed by Vite (typically `http://localhost:5173`). Both the React frontend and `/api/*` serverless routes run automatically in dev mode.
 
-4. **Production build check**:
+4. **Quality, Testing & Production Build**:
+
+   ```bash
+   npm run check
+   ```
+
+   Runs `eslint . --max-warnings 0`, `prettier --check .`, `vitest run --coverage` (67 unit, API security, and React/axe accessibility tests), and `vite build`.
+
+5. **Production build check**:
    ```bash
    npm run build
    ```
@@ -95,10 +110,10 @@ src/
 
 ## Environment Variables
 
-| Variable | Required | Description |
-| :--- | :--- | :--- |
+| Variable         | Required                                      | Description                                                                                                             |
+| :--------------- | :-------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------- |
 | `GEMINI_API_KEY` | Optional (falls back to Demo Mode if omitted) | Google Gemini API key used strictly on the server inside `api/advisor.js` and `api/chat.js`. Never prefix with `VITE_`. |
-| `GEMINI_MODEL` | Optional | Gemini model ID (defaults to `gemini-2.5-flash`). |
+| `GEMINI_MODEL`   | Optional                                      | Gemini model ID (defaults to `gemini-2.5-flash`).                                                                       |
 
 ---
 
