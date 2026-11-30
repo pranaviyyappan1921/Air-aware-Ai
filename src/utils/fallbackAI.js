@@ -292,7 +292,7 @@ function getNaturalCityGuidance(tier, scale, aqi, category, location) {
   return `At **${Math.round(aqi)} (${category})**, air quality looks quite favorable right now—a great window for normal outdoor walks, cycling, or airing out your home briefly.`;
 }
 
-export function buildFallbackChatReply(userMessage, context = {}) {
+export function buildFallbackChatReply(userMessage, context = {}, history = []) {
   const msg = (userMessage || '').toLowerCase();
   const aqi = context.aqi;
   const scaleKey = context.aqiScale === 'eu' ? 'eu' : 'us';
@@ -304,6 +304,10 @@ export function buildFallbackChatReply(userMessage, context = {}) {
   const no2 = fmtReading(context.nitrogen_dioxide);
   const hasLiveData = aqi !== null && aqi !== undefined && !Number.isNaN(Number(aqi));
   const tier = getSeverityTier(aqi, scaleKey);
+  const lastAssistantText =
+    [...(Array.isArray(history) ? history : [])].reverse().find((h) => h?.role === 'assistant')
+      ?.content || '';
+  const alreadySentPreventive = lastAssistantText.includes('protecting yourself');
 
   // 1. City-specific AQI / status lookup
   const isStatusLookup =
@@ -510,7 +514,43 @@ export function buildFallbackChatReply(userMessage, context = {}) {
     };
   }
 
-  // 10. General fallback grounded in current active context
+  // 10. Preventive measures / how to reduce or decrease pollution & exposure
+  if (
+    /\b(prevent|preventive|precaution|precautions|measure|measures|decrease|reduce|lower|cut|mitigate|control|steps|tips|what should i do|what else|more details)\b/.test(
+      msg
+    )
+  ) {
+    if (alreadySentPreventive || /\b(what else|more details)\b/.test(msg)) {
+      return {
+        mode: 'demo',
+        provider: 'rule-based-fallback',
+        reply:
+          `To actively reduce emissions and lower day-to-day pollution around **${location}**, focus on the biggest controllable sources:\n\n` +
+          '- **Cut tailpipe trips:** Swap short solo car or two-wheeler errands for walking, public transit, or carpooling, and switch off your engine when stopped for over 30 seconds.\n' +
+          '- **Eliminate burning:** Never burn dry leaves, household waste, charcoal, or unnecessary incense/candles—open burning spikes PM2.5 locally.\n' +
+          '- **Keep home air clean:** Always vent cooking smoke outdoors, damp-wipe surfaces instead of dry sweeping, and time window airing to cleaner midday hours.',
+      };
+    }
+
+    const exposureBullet =
+      hasLiveData && (tier === 'severe' || tier === 'elevated')
+        ? `- **Protect your airways right now:** With **${location}** at **${Math.round(aqi)} (${category})** on the ${scale}, shorten vigorous outdoor workouts, stay away from congested roads, and consider a well-fitting N95/FFP2 mask if commuting outdoors.`
+        : `- **Time outdoor activity smartly:** Check AQI before heavy exercise and choose parks or quiet side streets away from vehicle exhaust.`;
+
+    return {
+      mode: 'demo',
+      provider: 'rule-based-fallback',
+      reply:
+        `Here are the most effective preventive measures for both **protecting yourself** and **helping decrease local pollution**${
+          hasLiveData ? ` in **${location}** (${scale} **${Math.round(aqi)}**)` : ''
+        }:\n\n` +
+        `${exposureBullet}\n` +
+        '- **Keep indoor air clean:** Close windows during morning/evening traffic or smog peaks, run your kitchen exhaust while cooking, avoid incense or candles, and damp-mop dust.\n' +
+        '- **Lower your emissions:** Use public transit or carpool instead of solo driving, bundle errands into fewer trips, never idle a parked engine, and avoid burning waste or leaves.',
+    };
+  }
+
+  // 11. General fallback grounded in current active context
   if (hasLiveData) {
     const guidance = getNaturalCityGuidance(tier, scale, aqi, category, location);
     return {

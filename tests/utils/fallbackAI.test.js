@@ -173,5 +173,30 @@ describe('fallbackAI', () => {
     ).toContain('15–20 minutes');
     expect(buildCasualChatReply('ack')).toContain('city');
     expect(buildCasualChatReply('other')).toBeNull();
+
+    const preventReply = buildFallbackChatReply(
+      'what are the prevent measures should i take to decrease',
+      {
+        location: 'Nagercoil, Tamil Nadu, India',
+        aqiScale: 'us',
+        aqi: 112,
+        category: 'Unhealthy for Sensitive Groups',
+      },
+      []
+    );
+    expect(preventReply.reply).toContain('preventive measures');
+
+    const followUpReduce = buildFallbackChatReply(
+      'how to reduce',
+      {
+        location: 'Nagercoil, Tamil Nadu, India',
+        aqiScale: 'us',
+        aqi: 112,
+        category: 'Unhealthy for Sensitive Groups',
+      },
+      [{ role: 'assistant', content: preventReply.reply }]
+    );
+    expect(followUpReduce.reply).toContain('actively reduce emissions');
+    expect(followUpReduce.reply).not.toBe(preventReply.reply);
   });
 });

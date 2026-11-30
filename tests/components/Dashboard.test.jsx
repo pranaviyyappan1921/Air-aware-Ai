@@ -327,6 +327,8 @@ describe('UI components & WCAG accessibility', () => {
     render(<App />);
     await user.click(screen.getByRole('button', { name: /use my location/i }));
     expect(await screen.findByText(/permission denied/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /search city/i }));
+    expect(screen.getByRole('combobox', { name: /search for a city/i })).toHaveFocus();
 
     navigator.geolocation.getCurrentPosition = vi.fn((_s, err) => err({ code: 3 }));
     await user.click(screen.getByRole('button', { name: /use my location/i }));

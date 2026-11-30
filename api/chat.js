@@ -21,7 +21,7 @@ export default async function handler(req, res) {
 
   const client = getGeminiClient();
   if (!client) {
-    return res.status(200).json(buildFallbackChatReply(message, rawContext));
+    return res.status(200).json(buildFallbackChatReply(message, rawContext, history));
   }
 
   const ctx = sanitizeAirContext(rawContext);
@@ -72,6 +72,6 @@ Security & Integrity Rules:
     });
   } catch (err) {
     console.error('Gemini chat error, falling back to Demo Mode:', err?.message || 'Unknown error');
-    return res.status(200).json(buildFallbackChatReply(message, rawContext));
+    return res.status(200).json(buildFallbackChatReply(message, rawContext, history));
   }
 }

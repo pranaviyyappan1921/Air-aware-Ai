@@ -160,7 +160,7 @@ export function Dashboard() {
       setGpsNotice('');
       if (err?.code === 1) {
         setGpsError(
-          'Location permission denied. Enable access in browser settings or search any city manually.'
+          'Location permission denied by your browser. Click the site-info/lock icon next to the address bar to allow Location, or search any city manually.'
         );
       } else if (err?.code === 2) {
         setGpsError('Location unavailable on this device. Retry or search for your city manually.');

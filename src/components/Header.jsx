@@ -318,6 +318,13 @@ export function Header({
               >
                 Retry
               </button>
+              <button
+                type="button"
+                onClick={() => searchInputRef.current?.focus()}
+                className="font-semibold underline hover:text-amber-950"
+              >
+                Search City
+              </button>
             </div>
           )}
         </div>

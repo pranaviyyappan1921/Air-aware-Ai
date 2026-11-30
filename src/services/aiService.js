@@ -246,7 +246,7 @@ export async function sendChatMessage({ message, history, context }) {
       updatedContext,
     };
   } catch {
-    const fallback = buildFallbackChatReply(message, effectiveContext);
+    const fallback = buildFallbackChatReply(message, effectiveContext, trimmedHistory);
     return {
       ...fallback,
       resolvedLocation: resolvedLocationLabel,
