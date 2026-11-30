@@ -12,7 +12,7 @@ import { ChatAssistant } from '../components/ChatAssistant';
 import { DecisionPanel } from '../components/DecisionPanel';
 import { LoadingState } from '../components/LoadingState';
 import { ErrorState } from '../components/ErrorState';
-import { fetchAirQuality } from '../services/airQualityService';
+import { fetchAirQuality, clearAirQualityCache } from '../services/airQualityService';
 import { PRESET_CITIES, reverseGeocode, formatLocationLabel } from '../services/geocodingService';
 import { generateRecommendations } from '../services/aiService';
 import { getAQIInfo, createDemoAirQualityData } from '../utils/airQualityUtils';
@@ -42,11 +42,13 @@ export function Dashboard() {
   const [adviceError, setAdviceError] = useState('');
 
   const aqAbortRef = useRef(null);
+  const aqRequestIdRef = useRef(0);
 
-  const loadAirQuality = useCallback(async (targetLocation) => {
+  const loadAirQuality = useCallback(async (targetLocation, forceRefresh = false) => {
     if (!targetLocation) return;
     if (aqAbortRef.current) aqAbortRef.current.abort();
 
+    const requestId = ++aqRequestIdRef.current;
     const controller = new AbortController();
     aqAbortRef.current = controller;
 
@@ -54,17 +56,25 @@ export function Dashboard() {
     setAqError('');
 
     try {
+      if (forceRefresh) {
+        clearAirQualityCache();
+      }
       const data = await fetchAirQuality(
         targetLocation.latitude,
         targetLocation.longitude,
         controller.signal
       );
+      if (requestId !== aqRequestIdRef.current) return;
       setAirQuality(data);
+      setAqError('');
     } catch (err) {
-      if (err.name === 'AbortError') return;
+      if (err?.name === 'AbortError' || controller.signal.aborted) return;
+      if (requestId !== aqRequestIdRef.current) return;
       setAqError(err.message || 'Unable to fetch air quality data.');
     } finally {
-      setAqLoading(false);
+      if (requestId === aqRequestIdRef.current) {
+        setAqLoading(false);
+      }
     }
   }, []);
 
@@ -218,7 +228,7 @@ export function Dashboard() {
           gpsLoading={gpsLoading}
           gpsError={gpsError}
           gpsNotice={gpsNotice}
-          onRefresh={() => loadAirQuality(location)}
+          onRefresh={() => loadAirQuality(location, true)}
           aqLoading={aqLoading}
           aqiScale={aqiScale}
           onChangeScale={(scale) => {

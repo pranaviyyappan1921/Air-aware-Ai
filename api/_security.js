@@ -82,7 +82,18 @@ export function validatePostRequest(req, res) {
     return false;
   }
 
-  const serialized = JSON.stringify(req.body ?? {});
+  let parsedBody = req.body ?? {};
+  if (typeof parsedBody === 'string') {
+    try {
+      parsedBody = JSON.parse(parsedBody);
+      req.body = parsedBody;
+    } catch {
+      res.status(400).json({ error: 'Invalid JSON request body.' });
+      return false;
+    }
+  }
+
+  const serialized = JSON.stringify(parsedBody);
   if (Buffer.byteLength(serialized, 'utf8') > MAX_JSON_BODY_BYTES) {
     res.status(413).json({ error: 'Request payload exceeds maximum allowed size.' });
     return false;

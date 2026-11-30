@@ -11,6 +11,7 @@ import { ImpactPanel } from '../../src/components/ImpactPanel.jsx';
 import { ErrorState } from '../../src/components/ErrorState.jsx';
 import { LoadingState } from '../../src/components/LoadingState.jsx';
 import { ErrorBoundary } from '../../src/components/ErrorBoundary.jsx';
+import { clearAirQualityCache } from '../../src/services/airQualityService.js';
 
 const SAMPLE_AQ = {
   isDemo: false,
@@ -44,6 +45,7 @@ const AXE_OPTIONS = {
 describe('UI components & WCAG accessibility', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    clearAirQualityCache();
     Element.prototype.scrollIntoView = vi.fn();
   });
 

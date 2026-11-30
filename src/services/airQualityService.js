@@ -1,4 +1,8 @@
 const AIR_QUALITY_ENDPOINT = 'https://air-quality-api.open-meteo.com/v1/air-quality';
+const REQUEST_TIMEOUT_MS = 15000;
+const AQ_CACHE_TTL_MS = 3 * 60 * 1000;
+
+const aqResponseCache = new Map();
 
 const CURRENT_VARS = [
   'european_aqi',
@@ -14,40 +18,35 @@ const CURRENT_VARS = [
 
 const HOURLY_VARS = ['pm2_5', 'pm10', 'us_aqi', 'european_aqi'].join(',');
 
-/**
- * Fetch live air quality data from Open-Meteo Air Quality API.
- * Never fabricates missing pollutant fields.
- */
-export async function fetchAirQuality(latitude, longitude, signal) {
-  if (
-    latitude === null ||
-    latitude === undefined ||
-    longitude === null ||
-    longitude === undefined
-  ) {
-    throw new Error('Valid latitude and longitude are required to fetch air quality data.');
+function makeAbortError() {
+  const err = new Error('Request aborted');
+  err.name = 'AbortError';
+  return err;
+}
+
+export function clearAirQualityCache() {
+  aqResponseCache.clear();
+}
+
+async function performSingleFetch(url, signal) {
+  if (signal?.aborted) {
+    throw makeAbortError();
   }
 
-  const params = new URLSearchParams({
-    latitude: String(latitude),
-    longitude: String(longitude),
-    current: CURRENT_VARS,
-    hourly: HOURLY_VARS,
-    timezone: 'auto',
-    forecast_days: '1',
-  });
-
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 12000);
+  let timedOut = false;
+  const timeoutId = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, REQUEST_TIMEOUT_MS);
+
+  const onCallerAbort = () => controller.abort();
   if (signal) {
-    signal.addEventListener('abort', () => controller.abort(), { once: true });
+    signal.addEventListener('abort', onCallerAbort, { once: true });
   }
 
   try {
-    const response = await fetch(`${AIR_QUALITY_ENDPOINT}?${params.toString()}`, {
-      signal: controller.signal,
-    });
-
+    const response = await fetch(url, { signal: controller.signal });
     if (!response.ok) {
       throw new Error(`Air Quality API returned status ${response.status}.`);
     }
@@ -85,11 +84,62 @@ export async function fetchAirQuality(latitude, longitude, signal) {
       hourly,
     };
   } catch (err) {
-    if (err.name === 'AbortError') {
+    if (signal?.aborted) {
+      throw makeAbortError();
+    }
+    if (timedOut || err?.name === 'AbortError') {
       throw new Error('Air quality request timed out. Please try again.');
     }
     throw err;
   } finally {
     clearTimeout(timeoutId);
+    if (signal) {
+      signal.removeEventListener('abort', onCallerAbort);
+    }
+  }
+}
+
+/**
+ * Fetch live air quality data from Open-Meteo Air Quality API.
+ * Includes short-lived caching, StrictMode-safe abort propagation, and 1 silent retry.
+ */
+export async function fetchAirQuality(latitude, longitude, signal) {
+  if (
+    latitude === null ||
+    latitude === undefined ||
+    longitude === null ||
+    longitude === undefined
+  ) {
+    throw new Error('Valid latitude and longitude are required to fetch air quality data.');
+  }
+
+  const cacheKey = `${Number(latitude).toFixed(3)},${Number(longitude).toFixed(3)}`;
+  const cached = aqResponseCache.get(cacheKey);
+  if (cached && Date.now() - cached.fetchedAt < AQ_CACHE_TTL_MS) {
+    return cached.data;
+  }
+
+  const params = new URLSearchParams({
+    latitude: String(latitude),
+    longitude: String(longitude),
+    current: CURRENT_VARS,
+    hourly: HOURLY_VARS,
+    timezone: 'auto',
+    forecast_days: '1',
+  });
+  const url = `${AIR_QUALITY_ENDPOINT}?${params.toString()}`;
+
+  try {
+    const result = await performSingleFetch(url, signal);
+    aqResponseCache.set(cacheKey, { data: result, fetchedAt: Date.now() });
+    return result;
+  } catch (firstErr) {
+    if (firstErr?.name === 'AbortError' || signal?.aborted) {
+      throw firstErr;
+    }
+    // One quiet retry for transient Open-Meteo timeouts or 5xx hiccups
+    const retryResult = await performSingleFetch(url, signal);
+    aqResponseCache.set(cacheKey, { data: retryResult, fetchedAt: Date.now() });
+    return retryResult;
   }
 }

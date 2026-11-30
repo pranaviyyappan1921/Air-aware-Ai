@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { fetchAirQuality } from '../../src/services/airQualityService.js';
+import { fetchAirQuality, clearAirQualityCache } from '../../src/services/airQualityService.js';
 import {
   searchLocations,
   reverseGeocode,
@@ -10,6 +10,7 @@ import { sendChatMessage, generateRecommendations } from '../../src/services/aiS
 describe('services layer', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    clearAirQualityCache();
   });
 
   describe('airQualityService', () => {
@@ -46,12 +47,33 @@ describe('services layer', () => {
       expect(res.hourly).toHaveLength(2);
     });
 
-    it('throws on HTTP error or malformed payload', async () => {
-      vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({ ok: false, status: 503 });
+    it('throws on HTTP error after retry or malformed payload, and propagates caller AbortError', async () => {
+      vi.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: false, status: 503 });
       await expect(fetchAirQuality(13.08, 80.27)).rejects.toThrow(/503/);
 
-      vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({ ok: true, json: async () => ({}) });
+      vi.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: true, json: async () => ({}) });
       await expect(fetchAirQuality(13.08, 80.27)).rejects.toThrow(/empty/i);
+
+      // Silent retry succeeds after transient 502
+      vi.spyOn(globalThis, 'fetch')
+        .mockResolvedValueOnce({ ok: false, status: 502 })
+        .mockResolvedValueOnce({
+          ok: true,
+          json: async () => ({
+            timezone: 'UTC',
+            current: { time: '2026-11-30T12:00', us_aqi: 44 },
+            hourly: { time: [] },
+          }),
+        });
+      const recovered = await fetchAirQuality(14.0, 80.0);
+      expect(recovered.current.us_aqi).toBe(44);
+
+      // Caller abort propagates AbortError (never mislabeled as timeout)
+      const ac = new AbortController();
+      ac.abort();
+      await expect(fetchAirQuality(15.0, 80.0, ac.signal)).rejects.toMatchObject({
+        name: 'AbortError',
+      });
     });
   });
 
@@ -219,7 +241,7 @@ describe('services layer', () => {
             ],
           }),
         })
-        .mockResolvedValueOnce({ ok: false, status: 502 });
+        .mockResolvedValue({ ok: false, status: 502 });
 
       const aqErr = await sendChatMessage({
         message: 'Check air quality in Salem',
